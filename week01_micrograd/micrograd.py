@@ -29,13 +29,12 @@ class Value:
         return self + other
 
     def __mul__(self, other):
-
-
+        other = other if isinstance(other, Value) else Value(other)
         out = Value(self.data * other.data, (self,other), '*')
 
         def _backward():
-            self.grad += other.grad * out.grad
-            other.grad += self.grad * out.grad
+            self.grad += other.data * out.grad
+            other.grad += self.data * out.grad
 
         out._backward = _backward
 
@@ -46,7 +45,7 @@ class Value:
         out = Value(self.data ** other, (self,), f"**{other}")
 
         def _backward():
-            self.grad = other * self.data ** (other - 1) * out.grad
+            self.grad += other * self.data ** (other - 1) * out.grad
 
         out._backward = _backward
 
